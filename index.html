@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python for Banking — Interactive Quiz</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f6f3;
+            --surface: #ffffff;
+            --surface2: #f0efe9;
+            --border: #e2e0d8;
+            --border2: #d0cdc2;
+            --green: #16a34a;
+            --green-light: #dcfce7;
+            --green-border: #86efac;
+            --red: #dc2626;
+            --red-light: #fee2e2;
+            --red-border: #fca5a5;
+            --blue: #2563eb;
+            --blue-light: #dbeafe;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --text: #1a1917;
+            --text2: #44403c;
+            --muted: #78716c;
+            --muted2: #a8a29e;
+            --accent: #2563eb;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow: 0 4px 12px rgba(0, 0, 0, .08), 0 2px 4px rgba(0, 0, 0, .04);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, .1), 0 4px 8px rgba(0, 0, 0, .05);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 2.5rem 2rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--blue);
+            background: var(--blue-light);
+            border: 1px solid #bfdbfe;
+            padding: 4px 12px;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+            margin-bottom: .4rem;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 400;
+            letter-spacing: .01em;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-n {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .stat-l {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-top: 2px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* ── Section Tabs ── */
+        .tab-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: .8rem 1.5rem;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .18s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--blue-light);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .tab-count {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            opacity: .7;
+        }
+
+        /* ── Main layout ── */
+        .main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        /* ── Section Panel ── */
+        .section-panel {
+            display: none;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        /* ── Section intro ── */
+        .section-intro {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .si-mcq {
+            background: var(--blue-light);
+        }
+
+        .si-open {
+            background: var(--amber-light);
+        }
+
+        .si-code {
+            background: var(--green-light);
+        }
+
+        .section-intro h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .section-intro p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .section-pts {
+            margin-left: auto;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--accent);
+            background: var(--blue-light);
+            border: 1px solid #bfdbfe;
+            padding: 4px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ── Quiz Navigator ── */
+        .quiz-nav {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .qnav-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--muted2);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .qnav-dots {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .qdot {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1.5px solid var(--border2);
+            background: var(--surface2);
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .15s;
+            font-weight: 500;
+        }
+
+        .qdot:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .qdot.current {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .qdot.answered {
+            background: var(--green-light);
+            border-color: var(--green-border);
+            color: var(--green);
+        }
+
+        .qdot.answered.wrong {
+            background: var(--red-light);
+            border-color: var(--red-border);
+            color: var(--red);
+        }
+
+        .qdot.current.answered {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        .qdot.current.answered.wrong {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+
+        /* ── MCQ Card ── */
+        .mcq-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            animation: slideUp .22s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-top {
+            padding: 1.6rem 1.8rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: .9rem;
+        }
+
+        .q-badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            color: var(--muted);
+        }
+
+        .q-topic-badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: .08em;
+            color: var(--accent);
+            background: var(--blue-light);
+            border: 1px solid #bfdbfe;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .q-pts {
+            margin-left: auto;
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted2);
+        }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .inline-code {
+            font-family: 'DM Mono', monospace;
+            font-size: 12.5px;
+            background: #f0efe9;
+            border: 1px solid var(--border2);
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: #be185d;
+        }
+
+        /* ── Options ── */
+        .opts-grid {
+            padding: 1.2rem 1.8rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .opt-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text2);
+            font-size: 13.5px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            text-align: left;
+            transition: all .15s ease;
+            line-height: 1.45;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--blue-light);
+            color: var(--accent);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-key {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            width: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: var(--muted2);
+        }
+
+        .opt-btn.correct {
+            border-color: var(--green-border);
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .opt-btn.correct .opt-key {
+            color: var(--green);
+        }
+
+        .opt-btn.wrong {
+            border-color: var(--red-border);
+            background: var(--red-light);
+            color: var(--red);
+        }
+
+        .opt-btn.wrong .opt-key {
+            color: var(--red);
+        }
+
+        .opt-btn.reveal-correct {
+            border-color: var(--green-border);
+            background: var(--green-light);
+            color: var(--green);
+            opacity: .7;
+        }
+
+        /* ── Feedback ── */
+        .feedback {
+            margin: 0 1.8rem 1.4rem;
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn .2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .feedback.show {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .feedback.correct-fb {
+            background: var(--green-light);
+            border: 1px solid var(--green-border);
+        }
+
+        .feedback.wrong-fb {
+            background: var(--red-light);
+            border: 1px solid var(--red-border);
+        }
+
+        .fb-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .fb-text {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.55;
+        }
+
+        .fb-text strong {
+            color: var(--text);
+        }
+
+        /* ── Nav Buttons ── */
+        .card-footer {
+            padding: 1rem 1.8rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            background: var(--surface2);
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+
+        .btn-outline {
+            background: var(--surface);
+            border: 1.5px solid var(--border2);
+            color: var(--text2);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, .25);
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .progress-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--muted2);
+            letter-spacing: .04em;
+        }
+
+        /* ── Score card ── */
+        .score-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp .3s ease;
+        }
+
+        .score-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .score-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: .4rem;
+        }
+
+        .score-card p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .score-big {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+            margin-bottom: .5rem;
+        }
+
+        .score-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        .score-bar-wrap {
+            background: var(--surface2);
+            border-radius: 99px;
+            height: 10px;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto 2rem;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #16a34a, #22d3ee);
+            transition: width .8s ease;
+        }
+
+        .retry-btn {
+            background: var(--text);
+            color: #fff;
+            padding: 11px 28px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity .15s;
+        }
+
+        .retry-btn:hover {
+            opacity: .85;
+        }
+
+        /* ── Open Question Card ── */
+        .open-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            animation: slideUp .22s ease;
+        }
+
+        .open-card-top {
+            padding: 1.4rem 1.8rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .open-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--amber-light);
+            border: 1px solid #fde68a;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--amber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 500;
+        }
+
+        .open-card-top h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .open-pts-badge {
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--amber);
+            background: var(--amber-light);
+            border: 1px solid #fde68a;
+            padding: 3px 10px;
+            border-radius: 99px;
+            flex-shrink: 0;
+        }
+
+        .open-body {
+            padding: 1.4rem 1.8rem;
+        }
+
+        .sub-q {
+            margin-bottom: 1.2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sub-q:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .sub-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: .08em;
+            color: var(--amber);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .sub-q-text {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        /* ── Reveal answer toggle ── */
+        .reveal-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--blue-light);
+            border: 1px solid #bfdbfe;
+            padding: 5px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all .15s;
+            user-select: none;
+            margin-bottom: 8px;
+        }
+
+        .reveal-toggle:hover {
+            background: #bfdbfe;
+        }
+
+        .answer-box {
+            background: #fafaf8;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text2);
+            display: none;
+        }
+
+        .answer-box.visible {
+            display: block;
+            animation: fadeIn .2s ease;
+        }
+
+        .answer-box p {
+            margin-bottom: 6px;
+        }
+
+        .answer-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ── Code block ── */
+        .code-block {
+            background: #1e1b18;
+            border: 1px solid #3a3530;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: #e2d9c8;
+            white-space: pre;
+            overflow-x: auto;
+            line-height: 1.65;
+            margin: 8px 0;
+        }
+
+        .kw {
+            color: #c084fc;
+        }
+
+        .fn {
+            color: #60a5fa;
+        }
+
+        .str {
+            color: #fbbf24;
+        }
+
+        .num {
+            color: #fb923c;
+        }
+
+        .code-comment {
+            color: #6b7280;
+        }
+
+        .output-box {
+            background: #f0fdf4;
+            border: 1px solid var(--green-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--green);
+            margin-top: 8px;
+        }
+
+        .output-label {
+            font-size: 10px;
+            letter-spacing: .08em;
+            color: var(--muted2);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        /* ── Code exercise card ── */
+        .code-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            animation: slideUp .22s ease;
+        }
+
+        .code-card-top {
+            padding: 1.2rem 1.8rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .code-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--green-light);
+            border: 1px solid var(--green-border);
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 500;
+        }
+
+        .code-card-top h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .code-pts-badge {
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            color: var(--green);
+            background: var(--green-light);
+            border: 1px solid var(--green-border);
+            padding: 3px 10px;
+            border-radius: 99px;
+        }
+
+        .code-body {
+            padding: 1.4rem 1.8rem;
+        }
+
+        .answer-box-code {
+            background: #fafaf8;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text2);
+            margin-top: 8px;
+        }
+
+        /* ── Trace rows ── */
+        .trace-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 4px;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+        }
+
+        .trace-id {
+            color: #60a5fa;
+        }
+
+        .trace-arrow {
+            color: #6b7280;
+        }
+
+        .trace-micro {
+            color: #fbbf24;
+        }
+
+        .trace-major {
+            color: #34d399;
+        }
+
+        @media (max-width: 580px) {
+            .opts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-row {
+                gap: 1.5rem;
+            }
+
+            .card-top {
+                padding: 1.2rem 1.4rem 1rem;
+            }
+
+            .opts-grid {
+                padding: 1rem 1.4rem;
+            }
+
+            .feedback {
+                margin: 0 1.4rem 1.2rem;
+            }
+
+            .card-footer {
+                padding: .8rem 1.4rem 1.2rem;
+            }
+
+            .open-body {
+                padding: 1.2rem 1.4rem;
+            }
+
+            .code-body {
+                padding: 1.2rem 1.4rem;
+            }
+
+            .section-intro {
+                flex-direction: column;
+                gap: .8rem;
+            }
+
+            .section-pts {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-chip">🐍 Interactive Quiz</div>
+        <h1>Python for Banking &amp; Finance</h1>
+        <p class="subtitle">Answer one question at a time — click to check your answers</p>
+        <div class="stats-row">
+            <div class="stat">
+                <div class="stat-n">38</div>
+                <div class="stat-l">Questions</div>
+            </div>
+            <div class="stat">
+                <div class="stat-n">3</div>
+                <div class="stat-l">Papers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-n">8</div>
+                <div class="stat-l">Topics</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="tab-bar" id="tabBar"></nav>
+
+    <main class="main" id="mainArea"></main>
+
+    <script>
+        // ═══════════════════════════════════════════════
+        //  DATA
+        // ═══════════════════════════════════════════════
+        const sections = [
+            {
+                id: 'sa', label: 'Sample A', type: 'mcq',
+                icon: '🧩', iconClass: 'si-mcq',
+                title: 'Sample Paper — Section A',
+                desc: '10 MCQ × 2 pts', pts: '20 pts',
+                questions: [
+                    {
+                        num: '1', topic: 'INTERPRETER', text: 'What is the main purpose of a Python interpreter?',
+                        opts: ['To write code for the user', 'To translate Python code into machine language and execute it', 'To store data permanently on the hard drive', 'To design user interfaces'],
+                        correct: 1, hint: 'The interpreter reads Python source code line by line and executes it, converting it to machine instructions at runtime.'
+                    },
+                    {
+                        num: '2', topic: 'VARIABLES', text: 'Which of the following is a valid variable name in Python?',
+                        opts: ['1st_account', 'account-balance', 'account_balance', 'class'],
+                        correct: 2, hint: 'Variable names must start with a letter or underscore, can contain letters/digits/underscores, and cannot be reserved keywords like <code>class</code>.'
+                    },
+                    {
+                        num: '3', topic: 'OPERATORS', text: 'What is the output of the expression <code>10 % 3</code>?',
+                        opts: ['3.33', '3', '1', '0'],
+                        correct: 2, hint: '<code>%</code> is the modulo operator — it returns the remainder of division. 10 ÷ 3 = 3 remainder <strong>1</strong>.'
+                    },
+                    {
+                        num: '4', topic: 'CONDITIONALS', text: 'In an if-elif-else structure, what happens if multiple elif conditions are True?',
+                        opts: ['All true blocks are executed', 'Only the first true block is executed', 'An error is raised', 'The else block is executed instead'],
+                        correct: 1, hint: 'Python evaluates elif conditions top to bottom and executes only the first matching block, then skips the rest.'
+                    },
+                    {
+                        num: '5', topic: 'LOOPS', text: 'What does the <code>continue</code> statement do inside a loop?',
+                        opts: ['Exits the loop completely', 'Pauses and waits for user input', 'Skips the rest of the current iteration and moves to the next', 'Restarts the loop from the very beginning'],
+                        correct: 2, hint: '<code>continue</code> skips remaining code in the current loop iteration. <code>break</code> exits the loop entirely.'
+                    },
+                    {
+                        num: '6', topic: 'LIST COMPREHENSION', text: 'What will be the output of <code>[x * 2 for x in range(3)]</code>?',
+                        opts: ['[0, 1, 2]', '[0, 2, 4]', '[2, 4, 6]', 'An Error'],
+                        correct: 1, hint: '<code>range(3)</code> gives 0, 1, 2. Multiplying each by 2 → 0, 2, 4.'
+                    },
+                    {
+                        num: '7', topic: 'STRINGS', text: 'Which string method removes whitespace from both ends of a string?',
+                        opts: ['.strip()', '.replace()', '.split()', '.format()'],
+                        correct: 0, hint: '<code>.strip()</code> removes both ends. <code>.lstrip()</code> = left only, <code>.rstrip()</code> = right only.'
+                    },
+                    {
+                        num: '8', topic: 'FUNCTIONS', text: 'Which keyword is used to define a custom function in Python?',
+                        opts: ['function', 'define', 'def', 'func'],
+                        correct: 2, hint: 'Python uses <code>def function_name():</code> to define functions. The other keywords don\'t exist in Python.'
+                    },
+                    {
+                        num: '9', topic: 'DICTIONARIES', text: "How do you safely access <code>'balance'</code> in a dictionary, avoiding a KeyError if it doesn't exist?",
+                        opts: ["account['balance']", "account.get('balance')", "account.value('balance')", "account.key('balance')"],
+                        correct: 1, hint: '<code>.get()</code> returns <code>None</code> (or a default value) if the key doesn\'t exist, instead of raising a KeyError.'
+                    },
+                    {
+                        num: '10', topic: 'TUPLES', text: 'What is the correct way to create a tuple with exactly one element?',
+                        opts: ['t = (1)', 't = [1]', 't = (1,)', 't = tuple(1)'],
+                        correct: 2, hint: 'A trailing comma is required. <code>(1)</code> is just an integer in parentheses, not a tuple.'
+                    },
+                ]
+            },
+            {
+                id: 'sb', label: 'Sample B', type: 'open',
+                icon: '📝', iconClass: 'si-open',
+                title: 'Sample Paper — Section B',
+                desc: 'Open-ended questions', pts: '20 pts',
+                questions: [
+                    {
+                        num: 'B1', title: 'Mutable vs. Immutable Data Types', pts: '10 pts',
+                        subs: [
+                            {
+                                label: '(a) DEFINITION', q: 'Explain the difference with one example of each.',
+                                answer: '<p>A <strong>mutable</strong> object can be changed after creation. Example — List: <code>balances = [500.0, 1200.0, 300.0]</code> — items can be added, removed, or updated.</p><p>An <strong>immutable</strong> object cannot be changed after creation. Example — Tuple: <code>account_info = ("ACC-001", "John Doe", "savings")</code> — once created, values are fixed.</p>'
+                            },
+                            {
+                                label: '(b) BANKING SCENARIO', q: 'Describe a scenario in banking where you\'d choose a Tuple over a List.',
+                                answer: '<p>Account metadata — account number, holder name, account type — should never change once created. Using a tuple <code>account_details = ("ACC-001", "John Doe", "savings")</code> guarantees this data cannot be accidentally modified anywhere in the program.</p>'
+                            },
+                        ]
+                    },
+                    {
+                        num: 'B2', title: 'Errors & Exception Handling', pts: '10 pts',
+                        subs: [
+                            {
+                                label: 'ANSWER', q: 'Explain how try...except helps in banking apps.',
+                                answer: '<p>Exception handling with <code>try...except</code> prevents a program from crashing when unexpected input or runtime errors occur. This is critical in banking apps where invalid user input is common and crashes could disrupt service or corrupt data.</p>',
+                                code: `<span class="kw">def</span> <span class="fn">withdraw</span>(balance):\n    <span class="kw">try</span>:\n        amount = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Enter withdrawal amount: "</span>))\n        <span class="kw">if</span> amount > balance:\n            <span class="fn">print</span>(<span class="str">"Insufficient funds."</span>)\n        <span class="kw">else</span>:\n            balance -= amount\n            <span class="fn">print</span>(<span class="fn">f</span><span class="str">"New balance: ${'{'}balance:.2f{'}'}"</span>)\n    <span class="kw">except</span> ValueError:\n        <span class="fn">print</span>(<span class="str">"Invalid input. Please enter a numeric amount."</span>)\n    <span class="kw">return</span> balance`
+                            }
+                        ]
+                    },
+                ]
+            },
+            {
+                id: 'sc', label: 'Sample C', type: 'code',
+                icon: '💻', iconClass: 'si-code',
+                title: 'Sample Paper — Section C',
+                desc: 'Code exercises', pts: '20 pts',
+                questions: [
+                    {
+                        num: 'C1', title: 'List Comprehension — calculate_interest()', pts: '10 pts',
+                        code: `<span class="kw">def</span> <span class="fn">calculate_interest</span>(balances):\n    <span class="kw">return</span> [balance * <span class="num">1.05</span> <span class="kw">for</span> balance <span class="kw">in</span> balances <span class="kw">if</span> balance > <span class="num">1000</span>]\n\n<span class="code-comment"># Example:</span>\n<span class="fn">calculate_interest</span>([<span class="num">500</span>, <span class="num">1200</span>, <span class="num">2000</span>, <span class="num">800</span>, <span class="num">1500</span>])\n<span class="code-comment"># → [1260.0, 2100.0, 1575.0]</span>`,
+                        explanation: 'Filters out accounts ≤ $1000, then applies 5% interest to the remaining ones in a single list comprehension.'
+                    },
+                    {
+                        num: 'C2', title: 'Dictionaries & Loops — process_transactions()', pts: '10 pts',
+                        code: `<span class="kw">def</span> <span class="fn">process_transactions</span>(transactions):\n    counts = {}\n    <span class="kw">for</span> t <span class="kw">in</span> transactions:\n        <span class="kw">if</span> t <span class="kw">in</span> counts:\n            counts[t] += <span class="num">1</span>\n        <span class="kw">else</span>:\n            counts[t] = <span class="num">1</span>\n    <span class="kw">return</span> counts`,
+                        explanation: 'Loops through transactions, counting occurrences of each type using a dictionary. Each new type starts at 1; existing types increment by 1.'
+                    },
+                ]
+            },
+            {
+                id: 'fa', label: 'Final A', type: 'mcq',
+                icon: '🧩', iconClass: 'si-mcq',
+                title: 'Final Exam Practice — Section A',
+                desc: '20 MCQ × 2 pts', pts: '40 pts',
+                questions: [
+                    {
+                        num: '1', topic: 'LOOPS', text: 'What is the output of <code>for i in range(1,5): print(i)</code>?',
+                        opts: ['1 2 3 4 5', '1 2 3 4', '0 1 2 3 4', '0 1 2 3'],
+                        correct: 1, hint: '<code>range(1,5)</code> generates 1, 2, 3, 4 — starting at 1, stopping before 5.'
+                    },
+                    {
+                        num: '2', topic: 'LOOPS', text: 'What does a <code>while</code> loop do?',
+                        opts: ['Runs a fixed number of times', 'Runs as long as a condition is True', 'Runs only once', 'Runs through a list'],
+                        correct: 1, hint: 'A <code>while</code> loop continues executing as long as its boolean condition evaluates to True.'
+                    },
+                    {
+                        num: '3', topic: 'LOOPS', text: 'What is the output of <code>x=0; while x<3: x+=1; print(x)</code>?',
+                        opts: ['0 1 2', '1 2 3', '0 1 2 3', '1 2 3 4'],
+                        correct: 1, hint: 'x starts at 0. Each iteration increments x first, then prints: 1, 2, 3. Loop stops when x=3 (condition False).'
+                    },
+                    {
+                        num: '4', topic: 'STRINGS', text: 'Output of <code>name = "dara"; print(name.upper() + " - VIP")</code>',
+                        opts: ['DARA - VIP', 'dara - VIP', 'DARA-VIP', 'Error'],
+                        correct: 0, hint: '<code>.upper()</code> converts to "DARA", then string concatenation adds " - VIP".'
+                    },
+                    {
+                        num: '5', topic: 'FILE HANDLING', text: "Which mode opens a file for READING only and errors if it doesn't exist?",
+                        opts: ['"w"', '"a"', '"r"', '"x"'],
+                        correct: 2, hint: '"r" = read (file must exist). "w" = write/create. "a" = append. "x" = create new (fails if exists).'
+                    },
+                    {
+                        num: '6', topic: 'FILE HANDLING', text: 'Main advantage of using the <code>with</code> statement when opening a file?',
+                        opts: ['Makes the file open faster', 'Auto-closes the file when the block ends, even on error', 'Allows reading in binary mode by default', 'Compresses the file to save memory'],
+                        correct: 1, hint: 'The <code>with</code> statement is a context manager — it guarantees the file is closed even if an exception occurs inside the block.'
+                    },
+                    {
+                        num: '7', topic: 'LISTS', text: 'Output of: <code>interest_rates = [4.5,5.0,4.8]; interest_rates.append(5.2); interest_rates.append(4.9); print(len(interest_rates))</code>',
+                        opts: ['3', '4', '5', '6'],
+                        correct: 2, hint: 'Started with 3 items, appended 2 more → 5 total.'
+                    },
+                    {
+                        num: '8', topic: 'LISTS', text: 'Output of <code>fees = [10,20,30,40,50,60]; print(fees[2:5])</code>',
+                        opts: ['[20, 30, 40]', '[30, 40, 50]', '[30, 40, 50, 60]', '[20, 30, 40, 50]'],
+                        correct: 1, hint: 'Indices 2, 3, 4 (end 5 excluded) → values 30, 40, 50.'
+                    },
+                    {
+                        num: '9', topic: 'LISTS', text: 'Difference between <code>sorted(my_list)</code> and <code>my_list.sort()</code>?',
+                        opts: ['No difference; both modify the list', 'sorted() returns a new list; .sort() modifies in place and returns None', '.sort() returns a new list; sorted() modifies the original', 'sorted() works only with numbers'],
+                        correct: 1, hint: 'Key distinction: <code>sorted()</code> is non-destructive (returns new list), <code>.sort()</code> modifies in-place and returns <code>None</code>.'
+                    },
+                    {
+                        num: '10', topic: 'LISTS', text: 'Output of: <code>branches = ["Toul Kork","BKK1","Chamkar Mon","Daun Penh"]; branches.remove("BKK1"); print(branches)</code>',
+                        opts: ['["Toul Kork", "Chamkar Mon", "Daun Penh"]', '["BKK1", "Chamkar Mon", "Daun Penh"]', '["Toul Kork", "Chamkar Mon"]', 'Error'],
+                        correct: 0, hint: '<code>.remove("BKK1")</code> finds and deletes the first occurrence of "BKK1", leaving the other 3 items.'
+                    },
+                    {
+                        num: '11', topic: 'DICTIONARIES', text: 'Output of: <code>loan = {"id":"L001","amount":1000}; loan["amount"]=1500; loan["status"]="approved"; print(len(loan))</code>',
+                        opts: ['1', '2', '3', '4'],
+                        correct: 2, hint: 'Started with 2 keys (id, amount). Updated amount (no new key) + added status → 3 keys total.'
+                    },
+                    {
+                        num: '12', topic: 'DICTIONARIES', text: 'Output of: <code>client = {"name":"Bopha","age":30}; print(client.get("city","Unknown"))</code>',
+                        opts: ['None', 'Unknown', 'city', 'KeyError'],
+                        correct: 1, hint: '"city" doesn\'t exist in the dict, so <code>.get()</code> returns the default value "Unknown".'
+                    },
+                    {
+                        num: '13', topic: 'DICTIONARIES', text: 'Which dictionary method returns ONLY the values?',
+                        opts: ['.keys()', '.values()', '.items()', '.get()'],
+                        correct: 1, hint: '<code>.keys()</code> = keys only. <code>.values()</code> = values only. <code>.items()</code> = (key, value) pairs.'
+                    },
+                    {
+                        num: '14', topic: 'DICTIONARIES', text: 'What happens: <code>fees = {"transfer":0.5,"withdraw":1.0}; print(fees["deposit"])</code>',
+                        opts: ['Prints None', 'Prints 0', 'Raises a KeyError', 'Returns empty string'],
+                        correct: 2, hint: 'Square bracket access raises <code>KeyError</code> for missing keys. Use <code>.get()</code> to avoid this.'
+                    },
+                    {
+                        num: '15', topic: 'TUPLES', text: 'Which creates a tuple with ONE element?',
+                        opts: ['t = (5)', 't = (5,)', 't = [5]', 't = {5}'],
+                        correct: 1, hint: 'The trailing comma makes it a tuple. <code>(5)</code> = integer, <code>[5]</code> = list, <code>{5}</code> = set.'
+                    },
+                    {
+                        num: '16', topic: 'TUPLES', text: 'Why are tuples often used for fixed records like (name, balance)?',
+                        opts: ['Tuples sort faster than lists', 'Tuples are immutable — they protect data from accidental change', 'Tuples can store more elements than lists', 'Tuples support more methods than lists'],
+                        correct: 1, hint: 'Immutability makes tuples ideal for fixed data that should never be modified (coordinates, account records, etc.).'
+                    },
+                    {
+                        num: '17', topic: 'EXCEPTION HANDLING', text: 'Output of try: 100/0 → except ZeroDivisionError: print("Cannot divide") → finally: print("End")',
+                        opts: ['Done', 'Cannot divide', 'Cannot divide (then) End', 'End'],
+                        correct: 2, hint: 'Division by zero triggers the except block ("Cannot divide"), then <code>finally</code> always runs ("End").'
+                    },
+                    {
+                        num: '18', topic: 'EXCEPTION HANDLING', text: 'Which error does <code>amount = int("ten thousand")</code> raise?',
+                        opts: ['SyntaxError', 'ValueError', 'TypeError', 'NameError'],
+                        correct: 1, hint: '<code>ValueError</code> is raised when a value has the right type but an inappropriate value (a string that can\'t be parsed as int).'
+                    },
+                    {
+                        num: '19', topic: 'REGEX', text: 'Output of <code>re.findall(r"BR-[0-9]+", "Branch BR-12 opened, BR-345 closed, BR-7 audited")</code>',
+                        opts: ["['BR-12', 'BR-345', 'BR-7']", "['12', '345', '7']", "['BR-12']", '[]'],
+                        correct: 0, hint: '<code>[0-9]+</code> matches one or more digits. The pattern matches the full "BR-XX" strings, not just the numbers.'
+                    },
+                    {
+                        num: '20', topic: 'REGEX', text: 'What does <code>re.search()</code> return when it does NOT find a match?',
+                        opts: ['An empty string ""', 'An empty list []', 'None', 'False'],
+                        correct: 2, hint: '<code>re.search()</code> returns a match object on success or <code>None</code> on failure. Always check with <code>if result:</code>.'
+                    },
+                ]
+            },
+            {
+                id: 'fb', label: 'Final B', type: 'open',
+                icon: '📝', iconClass: 'si-open',
+                title: 'Final Exam Practice — Section B',
+                desc: 'Open-ended questions', pts: '30 pts',
+                questions: [
+                    {
+                        num: 'B1', title: 'Strings and Lists in Banking', pts: '10 pts',
+                        subs: [
+                            {
+                                label: '(a) 3 pts — What does .split() do?',
+                                answer: '<p><code>.split()</code> breaks a string into parts wherever a specified separator appears and returns a <strong>list</strong> of those substrings. Example: <code>"a;b;c".split(";")</code> → <code>["a", "b", "c"]</code>.</p>'
+                            },
+                            {
+                                label: '(b) 3 pts — Split record = "L045;Sokhom;2500"',
+                                answer: '', code: `parts = record.<span class="fn">split</span>(<span class="str">";"</span>)`
+                            },
+                            {
+                                label: '(c) 4 pts — Print only the customer name',
+                                answer: '<p>We use indexing (<code>parts[1]</code>) because <code>.split()</code> returns an ordered list, and position 1 always holds the second element (the customer name).</p>',
+                                code: `<span class="fn">print</span>(parts[<span class="num">1</span>])  <span class="code-comment"># Output: Sokhom</span>`
+                            }
+                        ]
+                    },
+                    {
+                        num: 'B2', title: 'Trace the Output', pts: '10 pts',
+                        subs: [
+                            {
+                                label: 'EXACT OUTPUT',
+                                answer: `<p><code>loans.items()</code> yields each key-value pair in order. L101=800 &lt; 1000 → Micro. L102=5500 ≥ 1000 → Major. L103=1200 ≥ 1000 → Major. L104=300 &lt; 1000 → Micro.</p>`,
+                                traceOutput: true
+                            }
+                        ]
+                    },
+                    {
+                        num: 'B3', title: 'Regular Expressions', pts: '10 pts',
+                        subs: [
+                            {
+                                label: '(a) 4 pts — What is a regular expression?',
+                                answer: `<p>A regular expression (regex) is a sequence of characters that defines a <strong>pattern</strong> used to search text. Python's <code>re</code> module scans a string and returns a <strong>match</strong> wherever the pattern is found. For example, <code>r"\\d+"</code> matches any sequence of digits.</p>`
+                            },
+                            {
+                                label: '(b) 6 pts — Explain the code and its output',
+                                answer: `<p>The pattern <code>[a-zA-Z0-9]+</code> matches letters/digits before the @, then <code>@</code> matches literally, then <code>[a-zA-Z.]+</code> matches the domain.</p><p>Output: <code>['dara99@bank.kh', 'helpdesk@bank.kh']</code></p>`,
+                                code: `<span class="kw">import</span> re\ntext = <span class="str">"Customer email: dara99@bank.kh, backup: helpdesk@bank.kh"</span>\nresult = re.<span class="fn">findall</span>(<span class="str">r"[a-zA-Z0-9]+@[a-zA-Z.]+"</span>, text)\n<span class="fn">print</span>(result)`
+                            }
+                        ]
+                    },
+                ]
+            },
+            {
+                id: 'fc', label: 'Final C', type: 'code',
+                icon: '💻', iconClass: 'si-code',
+                title: 'Final Exam Practice — Section C',
+                desc: 'Code exercises', pts: '30 pts',
+                questions: [
+                    {
+                        num: 'C1', title: 'Loan Interest Calculator', pts: '10 pts',
+                        code: `rates = {<span class="str">"HOME"</span>: <span class="num">7.5</span>, <span class="str">"AUTO"</span>: <span class="num">9.0</span>, <span class="str">"PERSONAL"</span>: <span class="num">12.0</span>, <span class="str">"BUSINESS"</span>: <span class="num">10.5</span>}\n\nloan_type = <span class="fn">input</span>(<span class="str">"Enter loan type: "</span>).<span class="fn">upper</span>()\namount = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Enter loan amount: "</span>))\n\n<span class="kw">if</span> loan_type <span class="kw">in</span> rates:\n    interest = amount * rates[loan_type] / <span class="num">100</span>\n    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Annual interest: {'{'}interest{'}'}"</span>)\n<span class="kw">else</span>:\n    <span class="fn">print</span>(<span class="str">"Loan type not supported."</span>)`,
+                        output: `Enter loan type: AUTO\nEnter loan amount: 10000\nAnnual interest: 900.0`
+                    },
+                    {
+                        num: 'C2', title: 'Reading a Branch File Safely', pts: '10 pts',
+                        code: `<span class="kw">try</span>:\n    total_customers = <span class="num">0</span>\n    branch_count = <span class="num">0</span>\n    <span class="kw">with</span> <span class="fn">open</span>(<span class="str">"branches.txt"</span>, <span class="str">"r"</span>) <span class="kw">as</span> f:\n        <span class="kw">for</span> line <span class="kw">in</span> f:\n            line = line.<span class="fn">strip</span>()\n            <span class="kw">if</span> line:\n                parts = line.<span class="fn">split</span>(<span class="str">":"</span>)\n                total_customers += <span class="fn">int</span>(parts[<span class="num">1</span>])\n                branch_count += <span class="num">1</span>\n    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Total customers today: {'{'}total_customers{'}'}"</span>)\n    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Number of branches: {'{'}branch_count{'}'}"</span>)\n<span class="kw">except</span> FileNotFoundError:\n    <span class="fn">print</span>(<span class="str">"Sorry, the branches file could not be found."</span>)`,
+                        output: `Total customers today: 501\nNumber of branches: 4`
+                    },
+                    {
+                        num: 'C3', title: 'Daily Exchange Rate Analysis', pts: '10 pts',
+                        code: `rates = [(<span class="str">"Mon"</span>, <span class="num">4080</span>), (<span class="str">"Tue"</span>, <span class="num">4095</span>), (<span class="str">"Wed"</span>, <span class="num">4110</span>),\n         (<span class="str">"Thu"</span>, <span class="num">4070</span>), (<span class="str">"Fri"</span>, <span class="num">4125</span>), (<span class="str">"Sat"</span>, <span class="num">4100</span>),\n         (<span class="str">"Sun"</span>, <span class="num">4090</span>)]\n\nhighest_day, highest_rate = rates[<span class="num">0</span>]\nlowest_day, lowest_rate = rates[<span class="num">0</span>]\n\n<span class="kw">for</span> day, rate <span class="kw">in</span> rates:\n    <span class="kw">if</span> rate > highest_rate:\n        highest_rate = rate\n        highest_day = day\n    <span class="kw">if</span> rate < lowest_rate:\n        lowest_rate = rate\n        lowest_day = day\n\n<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Highest: {'{'}highest_day{'}'} - {'{'}highest_rate{'}'}"</span>)\n<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Lowest: {'{'}lowest_day{'}'} - {'{'}lowest_rate{'}'}"</span>)\n<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Difference: {'{'}highest_rate - lowest_rate{'}'}"</span>)`,
+                        output: `Highest: Fri - 4125\nLowest: Thu - 4070\nDifference: 55`
+                    },
+                ]
+            },
+            {
+                id: 'pq', label: 'Practice', type: 'mcq',
+                icon: '🧩', iconClass: 'si-mcq',
+                title: 'Practice Quick-Fire MCQs',
+                desc: '8 questions — All chapters', pts: '8 Qs',
+                questions: [
+                    {
+                        num: 'P1', topic: 'STRINGS · Ch 6', text: "Output of <code>code = 'BANKING2024'; print(code[7:11])</code>",
+                        opts: ["'2024'", "'G2024'", "'NG2024'", "'024'"],
+                        correct: 0, hint: 'Indices 7, 8, 9, 10: B-A-N-K-I-N-G-<strong>2-0-2-4</strong>. Index 7 is \'2\' → "2024".'
+                    },
+                    {
+                        num: 'P2', topic: 'STRINGS · Ch 6', text: "Output of <code>msg = '  Hello World  '; print(msg.strip().split())</code>",
+                        opts: ["['Hello World']", "['Hello', 'World']", "'Hello World'", 'Error'],
+                        correct: 1, hint: '<code>.strip()</code> removes outer spaces, then <code>.split()</code> with no argument splits on whitespace → 2 items.'
+                    },
+                    {
+                        num: 'P3', topic: 'LISTS · Ch 5', text: 'Output of <code>prices = [100,200,50,75]; prices.sort(); print(prices[0])</code>',
+                        opts: ['100', '200', '50', '75'],
+                        correct: 2, hint: '<code>.sort()</code> arranges ascending → [50, 75, 100, 200]. First item is 50.'
+                    },
+                    {
+                        num: 'P4', topic: 'FILES · Ch 9', text: "What happens when you open a non-existent file in mode 'r'?",
+                        opts: ['Creates an empty file', 'Returns None', 'Raises FileNotFoundError', 'Returns an empty string'],
+                        correct: 2, hint: 'Read mode requires the file to exist. Always use <code>try/except FileNotFoundError</code> to handle this.'
+                    },
+                    {
+                        num: 'P5', topic: 'TUPLES · Ch 10', text: "Output of: <code>record = ('Sokha','001',5000); record[0] = 'Dara'; print(record)</code>",
+                        opts: ["('Dara', '001', 5000)", "('Sokha', '001', 5000)", 'TypeError', "('Dara',)"],
+                        correct: 2, hint: "Tuples are immutable — assigning to <code>record[0]</code> raises TypeError: 'tuple' object does not support item assignment."
+                    },
+                    {
+                        num: 'P6', topic: 'DICTIONARIES · Ch 11', text: "Output of: <code>fees = {'transfer':5,'withdraw':2}; print(fees.get('deposit',0))</code>",
+                        opts: ['None', '0', 'KeyError', 'False'],
+                        correct: 1, hint: '<code>.get()</code> returns the default (0) when the key is missing — never raises KeyError.'
+                    },
+                    {
+                        num: 'P7', topic: 'DICTIONARIES · Ch 11', text: "Output of: loop through <code>{'a':10,'b':5,'c':8}</code> summing values where <code>v > 5</code>",
+                        opts: ['23', '13', '18', '15'],
+                        correct: 2, hint: '10 (a) + 8 (c) = 18. Value 5 (b) is excluded (condition is strictly greater than 5).'
+                    },
+                    {
+                        num: 'P8', topic: 'REGEX · Ch 12', text: "Output of <code>len(re.findall('BK-[0-9]+', 'Codes: BK-12, BK-345, BK-7'))</code>",
+                        opts: ['1', '2', '3', '0'],
+                        correct: 2, hint: '<code>[0-9]+</code> matches one or more digits. Finds BK-12, BK-345, BK-7 → length is 3.'
+                    },
+                ]
+            },
+        ];
+
+        // ═══════════════════════════════════════════════
+        //  STATE
+        // ═══════════════════════════════════════════════
+        let activeSection = 0;
+        let currentQ = {};     // sectionId -> questionIndex
+        let answers = {};      // sectionId -> { qIdx: choiceIdx }
+
+        sections.forEach(s => { currentQ[s.id] = 0; answers[s.id] = {}; });
+
+        // ═══════════════════════════════════════════════
+        //  BUILD TABS
+        // ═══════════════════════════════════════════════
+        function buildTabs() {
+            const bar = document.getElementById('tabBar');
+            bar.innerHTML = sections.map((s, i) =>
+                `<button class="tab-btn ${i === 0 ? 'active' : ''}" onclick="switchSection(${i})" id="tab-${s.id}">
+      ${s.icon} ${s.label} <span class="tab-count">${s.questions.length}</span>
+    </button>`
+            ).join('');
+        }
+
+        function switchSection(idx) {
+            activeSection = idx;
+            document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            document.querySelectorAll('.section-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+            renderCurrentQuestion(sections[idx]);
+        }
+
+        // ═══════════════════════════════════════════════
+        //  RENDER SECTIONS
+        // ═══════════════════════════════════════════════
+        function buildSections() {
+            const main = document.getElementById('mainArea');
+            main.innerHTML = sections.map((s, i) =>
+                `<div class="section-panel ${i === 0 ? 'active' : ''}" id="panel-${s.id}">
+      <div class="section-intro">
+        <div class="section-icon ${s.iconClass}">${s.icon}</div>
+        <div>
+          <h2>${s.title}</h2>
+          <p>${s.desc}</p>
+        </div>
+        <div class="section-pts">${s.pts}</div>
+      </div>
+      ${s.type === 'mcq' ? `
+        <div class="quiz-nav" id="nav-${s.id}"></div>
+        <div id="question-${s.id}"></div>
+      ` : `
+        <div class="quiz-nav" id="nav-${s.id}"></div>
+        <div id="question-${s.id}"></div>
+      `}
+    </div>`
+            ).join('');
+        }
+
+        // ═══════════════════════════════════════════════
+        //  RENDER NAV DOTS
+        // ═══════════════════════════════════════════════
+        function renderNav(sec) {
+            const nav = document.getElementById('nav-' + sec.id);
+            if (!nav) return;
+            const cur = currentQ[sec.id];
+            const dots = sec.questions.map((q, i) => {
+                const ans = answers[sec.id];
+                let cls = 'qdot';
+                if (i === cur) cls += ' current';
+                if (ans[i] !== undefined) {
+                    if (sec.type === 'mcq') {
+                        cls += ans[i] === sec.questions[i].correct ? ' answered' : ' answered wrong';
+                    } else {
+                        cls += ' answered';
+                    }
+                }
+                const label = sec.type === 'mcq' ? (i + 1) : (q.num || i + 1);
+                return `<div class="${cls}" onclick="goToQ('${sec.id}',${i})" title="Question ${i + 1}">${label}</div>`;
+            }).join('');
+            nav.innerHTML = `<span class="qnav-label">Questions</span><div class="qnav-dots">${dots}</div>`;
+        }
+
+        // ═══════════════════════════════════════════════
+        //  GO TO QUESTION
+        // ═══════════════════════════════════════════════
+        function goToQ(secId, idx) {
+            currentQ[secId] = idx;
+            const sec = sections.find(s => s.id === secId);
+            renderCurrentQuestion(sec);
+        }
+
+        // ═══════════════════════════════════════════════
+        //  RENDER CURRENT QUESTION
+        // ═══════════════════════════════════════════════
+        function renderCurrentQuestion(sec) {
+            renderNav(sec);
+            const container = document.getElementById('question-' + sec.id);
+            const idx = currentQ[sec.id];
+            const q = sec.questions[idx];
+
+            if (sec.type === 'mcq') {
+                renderMCQ(sec, q, idx, container);
+            } else if (sec.type === 'open') {
+                renderOpen(sec, q, idx, container);
+            } else if (sec.type === 'code') {
+                renderCode(sec, q, idx, container);
+            }
+        }
+
+        // ═══════════════════════════════════════════════
+        //  MCQ RENDER
+        // ═══════════════════════════════════════════════
+        function renderMCQ(sec, q, idx, container) {
+            const chosen = answers[sec.id][idx];
+            const hasAnswered = chosen !== undefined;
+            const isCorrect = hasAnswered && chosen === q.correct;
+
+            const optsHTML = q.opts.map((o, i) => {
+                const keys = ['A', 'B', 'C', 'D'];
+                let cls = 'opt-btn';
+                if (hasAnswered) {
+                    if (i === q.correct) cls += ' correct';
+                    else if (i === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" ${hasAnswered ? 'disabled' : ''} onclick="answerMCQ('${sec.id}',${idx},${i})">
+      <span class="opt-key">${keys[i]}.</span>${o}
+    </button>`;
+            }).join('');
+
+            let feedbackHTML = '';
+            if (hasAnswered) {
+                const icon = isCorrect ? '✅' : '❌';
+                const cls = isCorrect ? 'correct-fb' : 'wrong-fb';
+                feedbackHTML = `<div class="feedback show ${cls}">
+      <span class="fb-icon">${icon}</span>
+      <div class="fb-text">${isCorrect ? '<strong>Correct!</strong> ' : '<strong>Not quite.</strong> '}${q.hint}</div>
+    </div>`;
+            }
+
+            const total = sec.questions.length;
+            const answered = Object.keys(answers[sec.id]).length;
+
+            // Check if all answered → show score
+            if (answered === total && hasAnswered) {
+                const score = sec.questions.filter((qq, i) => answers[sec.id][i] === qq.correct).length;
+                if (idx === total - 1 && !container.querySelector('.score-card')) {
+                    // keep showing question but add score below
+                }
+            }
+
+            container.innerHTML = `
+    <div class="mcq-card">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="q-badge">Q${q.num}</span>
+          <span class="q-topic-badge">${q.topic}</span>
+          ${q.pts ? `<span class="q-pts">${q.pts}</span>` : '<span class="q-pts">2 pts</span>'}
+        </div>
+        <div class="q-text">${q.text}</div>
+      </div>
+      <div class="opts-grid">${optsHTML}</div>
+      ${feedbackHTML}
+      <div class="card-footer">
+        <button class="btn btn-outline" onclick="prevQ('${sec.id}')" ${idx === 0 ? 'disabled' : ''}>← Prev</button>
+        <span class="progress-text">${idx + 1} / ${total}</span>
+        ${idx < total - 1
+                    ? `<button class="btn btn-primary" onclick="nextQ('${sec.id}')">Next →</button>`
+                    : `<button class="btn btn-primary" onclick="showScore('${sec.id}')">See Score 🏆</button>`
+                }
+      </div>
+    </div>
+  `;
+        }
+
+        function answerMCQ(secId, qIdx, choice) {
+            answers[secId][qIdx] = choice;
+            const sec = sections.find(s => s.id === secId);
+            renderCurrentQuestion(sec);
+        }
+
+        function prevQ(secId) {
+            if (currentQ[secId] > 0) {
+                currentQ[secId]--;
+                renderCurrentQuestion(sections.find(s => s.id === secId));
+            }
+        }
+
+        function nextQ(secId) {
+            const sec = sections.find(s => s.id === secId);
+            if (currentQ[secId] < sec.questions.length - 1) {
+                currentQ[secId]++;
+                renderCurrentQuestion(sec);
+            }
+        }
+
+        function showScore(secId) {
+            const sec = sections.find(s => s.id === secId);
+            const total = sec.questions.length;
+            const score = sec.questions.filter((q, i) => answers[secId][i] === q.correct).length;
+            const pct = Math.round(score / total * 100);
+            let emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📖';
+            let msg = pct >= 80 ? 'Excellent work!' : pct >= 60 ? 'Good effort!' : 'Keep studying!';
+
+            const container = document.getElementById('question-' + secId);
+            container.innerHTML = `
+    <div class="score-card">
+      <div class="score-emoji">${emoji}</div>
+      <h2>${msg}</h2>
+      <p>Here's how you did on ${sec.title}</p>
+      <div class="score-big">${score}/${total}</div>
+      <div class="score-sub">${pct}% correct</div>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:0%" id="scoreBar-${secId}"></div></div>
+      <button class="retry-btn" onclick="retrySection('${secId}')">Try Again</button>
+    </div>
+  `;
+            setTimeout(() => {
+                const bar = document.getElementById('scoreBar-' + secId);
+                if (bar) bar.style.width = pct + '%';
+            }, 50);
+        }
+
+        function retrySection(secId) {
+            answers[secId] = {};
+            currentQ[secId] = 0;
+            const sec = sections.find(s => s.id === secId);
+            renderCurrentQuestion(sec);
+        }
+
+        // ═══════════════════════════════════════════════
+        //  OPEN QUESTION RENDER
+        // ═══════════════════════════════════════════════
+        function renderOpen(sec, q, idx, container) {
+            const total = sec.questions.length;
+
+            const subsHTML = q.subs.map((sub, si) => {
+                const revId = `rev-${sec.id}-${idx}-${si}`;
+                let codeBlock = sub.code ? `<div class="code-block">${sub.code}</div>` : '';
+                let traceBlock = sub.traceOutput ? `
+      <div style="background:#1e1b18;border:1px solid #3a3530;border-radius:10px;padding:12px 16px;margin-bottom:8px">
+        <div class="trace-row"><span class="trace-id">L101</span><span class="trace-arrow">-></span><span class="trace-micro">Micro loan</span></div>
+        <div class="trace-row"><span class="trace-id">L102</span><span class="trace-arrow">-></span><span class="trace-major">Major loan</span></div>
+        <div class="trace-row"><span class="trace-id">L103</span><span class="trace-arrow">-></span><span class="trace-major">Major loan</span></div>
+        <div class="trace-row"><span class="trace-id">L104</span><span class="trace-arrow">-></span><span class="trace-micro">Micro loan</span></div>
+      </div>` : '';
+
+                return `<div class="sub-q">
+      <div class="sub-label">${sub.label}</div>
+      ${sub.q ? `<div class="sub-q-text">${sub.q}</div>` : ''}
+      ${codeBlock}
+      ${traceBlock}
+      ${sub.answer ? `
+        <div class="reveal-toggle" onclick="toggleReveal('${revId}')">
+          <span id="icon-${revId}">👁</span> Show Answer
+        </div>
+        <div class="answer-box" id="${revId}">${sub.answer}</div>
+      ` : ''}
+    </div>`;
+            }).join('');
+
+            // mark as "seen"
+            answers[sec.id][idx] = 1;
+
+            container.innerHTML = `
+    <div class="open-card">
+      <div class="open-card-top">
+        <div class="open-num">${q.num}</div>
+        <h3>${q.title}</h3>
+        <div class="open-pts-badge">${q.pts}</div>
+      </div>
+      <div class="open-body">${subsHTML}</div>
+      <div class="card-footer">
+        <button class="btn btn-outline" onclick="prevQ('${sec.id}')" ${idx === 0 ? 'disabled' : ''}>← Prev</button>
+        <span class="progress-text">${idx + 1} / ${total}</span>
+        ${idx < total - 1
+                    ? `<button class="btn btn-primary" onclick="nextQ('${sec.id}')">Next →</button>`
+                    : `<button class="btn btn-outline" onclick="prevQ('${sec.id}')">← Back</button>`
+                }
+      </div>
+    </div>
+  `;
+            renderNav(sec);
+        }
+
+        function toggleReveal(id) {
+            const box = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            const toggle = box.previousElementSibling;
+            if (box.classList.contains('visible')) {
+                box.classList.remove('visible');
+                icon.textContent = '👁';
+                toggle.childNodes[1].textContent = ' Show Answer';
+            } else {
+                box.classList.add('visible');
+                icon.textContent = '🙈';
+                toggle.childNodes[1].textContent = ' Hide Answer';
+            }
+        }
+
+        // ═══════════════════════════════════════════════
+        //  CODE EXERCISE RENDER
+        // ═══════════════════════════════════════════════
+        function renderCode(sec, q, idx, container) {
+            const total = sec.questions.length;
+            answers[sec.id][idx] = 1;
+
+            const outputBlock = q.output ? `
+    <div class="output-box">
+      <div class="output-label">EXPECTED OUTPUT</div>
+      ${q.output.replace(/\n/g, '<br>')}
+    </div>` : '';
+
+            const explanationBlock = q.explanation ? `
+    <div class="answer-box-code">${q.explanation}</div>` : '';
+
+            container.innerHTML = `
+    <div class="code-card">
+      <div class="code-card-top">
+        <div class="code-num">${q.num}</div>
+        <h3>${q.title}</h3>
+        <div class="code-pts-badge">${q.pts}</div>
+      </div>
+      <div class="code-body">
+        <div class="code-block">${q.code}</div>
+        ${outputBlock}
+        ${explanationBlock}
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-outline" onclick="prevQ('${sec.id}')" ${idx === 0 ? 'disabled' : ''}>← Prev</button>
+        <span class="progress-text">${idx + 1} / ${total}</span>
+        ${idx < total - 1
+                    ? `<button class="btn btn-primary" onclick="nextQ('${sec.id}')">Next →</button>`
+                    : `<button class="btn btn-outline" onclick="prevQ('${sec.id}')">← Back</button>`
+                }
+      </div>
+    </div>
+  `;
+            renderNav(sec);
+        }
+
+        // ═══════════════════════════════════════════════
+        //  INIT
+        // ═══════════════════════════════════════════════
+        buildTabs();
+        buildSections();
+        sections.forEach(s => {
+            if (s.id === sections[0].id) renderCurrentQuestion(s);
+        });
+    </script>
+</body>
+
+</html>
